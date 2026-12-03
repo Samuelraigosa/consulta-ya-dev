@@ -34,6 +34,9 @@ export const Route = createFileRoute("/mis-reservas")({
   component: MyBookings,
 });
 
+// Contenedor responsive: celular (max-w-md), tablet (max-w-3xl) y computador (max-w-6xl)
+const CONTAINER = "mx-auto w-full max-w-md px-5 sm:px-6 md:max-w-3xl lg:max-w-6xl lg:px-8";
+
 interface BookingItem {
   id: string;
   booking_time: string;
@@ -204,33 +207,35 @@ function MyBookings() {
   };
 
   return (
-    <div className="mx-auto min-h-screen w-full max-w-md bg-background pb-10">
-      <header className="rounded-b-3xl bg-navy px-5 pb-8 pt-6 text-primary-foreground">
-        <div className="flex items-center justify-between">
-          <button
-            type="button"
-            onClick={() => navigate({ to: "/" })}
-            className="flex items-center gap-1.5 text-sm font-medium text-primary-foreground/70 transition-colors hover:text-primary-foreground"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Volver
-          </button>
+    <div className="min-h-screen w-full bg-background pb-10">
+      <header className="rounded-b-3xl bg-navy pb-8 pt-6 text-primary-foreground">
+        <div className={CONTAINER}>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => navigate({ to: "/" })}
+              className="flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-primary-foreground/70 transition-colors hover:text-primary-foreground"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              Volver
+            </button>
 
-          <button
-            type="button"
-            onClick={handleSignOut}
-            className="flex items-center gap-1.5 rounded-full bg-primary-foreground/10 px-3 py-1.5 text-xs font-semibold text-primary-foreground/90 transition-colors hover:bg-primary-foreground/20"
-          >
-            <LogOut className="h-3.5 w-3.5" />
-            Cerrar sesión
-          </button>
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="flex min-h-[44px] items-center gap-1.5 rounded-full bg-primary-foreground/10 px-4 py-1.5 text-xs font-semibold text-primary-foreground/90 transition-colors hover:bg-primary-foreground/20"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              Cerrar sesión
+            </button>
+          </div>
+
+          <h1 className="mt-4 text-2xl font-extrabold tracking-tight md:text-3xl">Mis reservas</h1>
+          <p className="mt-1 truncate text-xs text-primary-foreground/75 md:text-sm">{user.email}</p>
         </div>
-
-        <h1 className="mt-4 text-2xl font-extrabold tracking-tight">Mis reservas</h1>
-        <p className="mt-1 truncate text-xs text-primary-foreground/75">{user.email}</p>
       </header>
 
-      <div className="space-y-5 px-5 pt-6">
+      <div className={`${CONTAINER} space-y-5 pt-6`}>
         {errorMsg && (
           <p className="rounded-2xl border border-dashed border-red-300 bg-card p-4 text-center text-xs text-red-500">
             {errorMsg}
@@ -250,7 +255,7 @@ function MyBookings() {
             </p>
             <Link
               to="/"
-              className="mt-4 inline-block rounded-2xl bg-success px-5 py-3 text-xs font-extrabold text-success-foreground"
+              className="mt-4 inline-block min-h-[44px] rounded-2xl bg-success px-5 py-3 text-xs font-extrabold text-success-foreground"
             >
               Explorar expertos
             </Link>
@@ -259,104 +264,110 @@ function MyBookings() {
 
         {!loading && bookings.length > 0 && (
           <div className="space-y-4">
-            <h2 className="text-base font-bold text-foreground">
+            <h2 className="text-base font-bold text-foreground md:text-lg">
               Tus sesiones ({bookings.length})
             </h2>
 
-            {bookings.map((booking) => {
-              const { dateFormatted, timeFormatted } = formatDateTime(booking.booking_time);
-              const isEditing = editingId === booking.id;
-              const isBusy = actionLoadingId === booking.id;
+            {/* Celular y tablet: 1 columna. Computador: 2 columnas */}
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+              {bookings.map((booking) => {
+                const { dateFormatted, timeFormatted } = formatDateTime(booking.booking_time);
+                const isEditing = editingId === booking.id;
+                const isBusy = actionLoadingId === booking.id;
 
-              return (
-                <div key={booking.id} className="space-y-4 rounded-3xl border border-border bg-card p-5">
-                  <div>
-                    <p className="font-bold text-foreground">
-                      {booking.developers?.full_name || "Experto asignado"}
-                    </p>
-                    <p className="text-xs font-semibold text-navy/70">
-                      {booking.developers?.specialty || "Especialidad"}
-                    </p>
-                  </div>
-
-                  <div className="flex gap-2 rounded-2xl bg-secondary p-3 text-xs">
-                    <div className="flex flex-1 items-center gap-1.5 font-semibold text-foreground">
-                      <Calendar className="h-3.5 w-3.5 shrink-0 text-navy" />
-                      <span className="capitalize">{dateFormatted}</span>
-                    </div>
-                    <div className="flex flex-1 items-center gap-1.5 font-semibold text-foreground">
-                      <Clock className="h-3.5 w-3.5 shrink-0 text-navy" />
-                      <span>{timeFormatted}</span>
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground">
-                      <MessageSquareText className="h-3.5 w-3.5 text-navy" />
-                      Problema descrito
-                    </label>
-
-                    {isEditing ? (
-                      <div className="mt-2 space-y-2">
-                        <textarea
-                          value={editingText}
-                          onChange={(e) => setEditingText(e.target.value)}
-                          rows={3}
-                          className="w-full resize-none rounded-2xl border border-border bg-background p-3.5 text-sm outline-none placeholder:text-muted-foreground focus:border-success focus:ring-2 focus:ring-success/30"
-                        />
-                        <div className="flex gap-2">
-                          <button
-                            type="button"
-                            onClick={() => handleSaveEdit(booking.id)}
-                            disabled={isBusy || !editingText.trim()}
-                            className="flex flex-1 items-center justify-center gap-1 rounded-2xl bg-success py-2.5 text-xs font-bold text-success-foreground disabled:opacity-50"
-                          >
-                            <Check className="h-3.5 w-3.5" />
-                            {isBusy ? "Guardando…" : "Guardar"}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={handleCancelEdit}
-                            disabled={isBusy}
-                            className="flex flex-1 items-center justify-center gap-1 rounded-2xl border border-border bg-card py-2.5 text-xs font-semibold text-foreground"
-                          >
-                            <X className="h-3.5 w-3.5" />
-                            Cancelar
-                          </button>
-                        </div>
-                      </div>
-                    ) : (
-                      <p className="mt-1 rounded-2xl border border-border/50 bg-background/50 p-3 text-sm text-foreground">
-                        {booking.problem_description}
+                return (
+                  <div
+                    key={booking.id}
+                    className="h-full space-y-4 rounded-3xl border border-border bg-card p-5 md:p-6"
+                  >
+                    <div>
+                      <p className="font-bold text-foreground">
+                        {booking.developers?.full_name || "Experto asignado"}
                       </p>
+                      <p className="text-xs font-semibold text-navy/70">
+                        {booking.developers?.specialty || "Especialidad"}
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2 rounded-2xl bg-secondary p-3 text-xs">
+                      <div className="flex flex-1 items-center gap-1.5 font-semibold text-foreground">
+                        <Calendar className="h-3.5 w-3.5 shrink-0 text-navy" />
+                        <span className="capitalize">{dateFormatted}</span>
+                      </div>
+                      <div className="flex flex-1 items-center gap-1.5 font-semibold text-foreground">
+                        <Clock className="h-3.5 w-3.5 shrink-0 text-navy" />
+                        <span>{timeFormatted}</span>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground">
+                        <MessageSquareText className="h-3.5 w-3.5 text-navy" />
+                        Problema descrito
+                      </label>
+
+                      {isEditing ? (
+                        <div className="mt-2 space-y-2">
+                          <textarea
+                            value={editingText}
+                            onChange={(e) => setEditingText(e.target.value)}
+                            rows={3}
+                            className="w-full resize-none rounded-2xl border border-border bg-background p-3.5 text-sm outline-none placeholder:text-muted-foreground focus:border-success focus:ring-2 focus:ring-success/30"
+                          />
+                          <div className="flex gap-2">
+                            <button
+                              type="button"
+                              onClick={() => handleSaveEdit(booking.id)}
+                              disabled={isBusy || !editingText.trim()}
+                              className="flex min-h-[44px] flex-1 items-center justify-center gap-1 rounded-2xl bg-success py-2.5 text-xs font-bold text-success-foreground disabled:opacity-50"
+                            >
+                              <Check className="h-3.5 w-3.5" />
+                              {isBusy ? "Guardando…" : "Guardar"}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={handleCancelEdit}
+                              disabled={isBusy}
+                              className="flex min-h-[44px] flex-1 items-center justify-center gap-1 rounded-2xl border border-border bg-card py-2.5 text-xs font-semibold text-foreground"
+                            >
+                              <X className="h-3.5 w-3.5" />
+                              Cancelar
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <p className="mt-1 break-words rounded-2xl border border-border/50 bg-background/50 p-3 text-sm text-foreground">
+                          {booking.problem_description}
+                        </p>
+                      )}
+                    </div>
+
+                    {!isEditing && (
+                      <div className="flex gap-2 border-t border-border pt-1">
+                        <button
+                          type="button"
+                          onClick={() => handleStartEdit(booking)}
+                          disabled={isBusy}
+                          className="flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-2xl border border-border bg-card py-2.5 text-xs font-semibold text-foreground hover:border-navy/30 disabled:opacity-50"
+                        >
+                          <Edit3 className="h-3.5 w-3.5 text-navy" />
+                          Editar problema
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(booking.id)}
+                          disabled={isBusy}
+                          className="flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-2xl border border-red-200 bg-card py-2.5 text-xs font-semibold text-red-600 hover:border-red-300 disabled:opacity-50"
+                        >
+                          <Trash2 className="h-3.5 w-3.5 text-red-600" />
+                          {isBusy ? "Cancelando…" : "Cancelar reserva"}
+                        </button>
+                      </div>
                     )}
                   </div>
-
-                  {!isEditing && (
-                    <div className="flex gap-2 border-t border-border pt-1">
-                      <button
-                        type="button"
-                        onClick={() => handleStartEdit(booking)}
-                        disabled={isBusy}
-                        className="flex flex-1 items-center justify-center gap-1.5 rounded-2xl border border-border bg-card py-2.5 text-xs font-semibold text-foreground hover:border-navy/30 disabled:opacity-50"
-                      >
-                        <Edit3 className="h-3.5 w-3.5 text-navy" />
-                        Editar problema
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDelete(booking.id)}
-                        disabled={isBusy}
-                        className="flex flex-1 items-center justify-center gap-1.5 rounded-2xl border border-red-200 bg-card py-2.5 text-xs font-semibold text-red-600 hover:border-red-300 disabled:opacity-50"
-                      >
-                        <Trash2 className="h-3.5 w-3.5 text-red-600" />
-                        {isBusy ? "Cancelando…" : "Cancelar reserva"}
-                      </button>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
         )}
       </div>
