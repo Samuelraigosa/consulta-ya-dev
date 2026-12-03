@@ -86,6 +86,9 @@ export const Route = createFileRoute("/confirmar")({
   component: ConfirmBooking,
 });
 
+// Contenedor responsive: celular (max-w-md), tablet (max-w-3xl) y computador (max-w-5xl)
+const CONTAINER = "mx-auto w-full max-w-md px-5 sm:px-6 md:max-w-3xl lg:max-w-5xl lg:px-8";
+
 function ConfirmBooking() {
   const { dev, slot } = Route.useLoaderData();
   const search = Route.useSearch();
@@ -189,33 +192,38 @@ function ConfirmBooking() {
   };
 
   return (
-    <div className="mx-auto min-h-screen w-full max-w-md bg-background pb-10">
-      <header className="rounded-b-3xl bg-navy px-5 pb-8 pt-6 text-primary-foreground">
-        <button
-          onClick={() => navigate({ to: "/experto/$id", params: { id: dev.id } })}
-          className="flex items-center gap-1.5 text-sm font-medium text-primary-foreground/70 transition-colors hover:text-primary-foreground"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Volver al perfil
-        </button>
-        <h1 className="mt-4 text-2xl font-extrabold tracking-tight">Confirma tu reserva</h1>
-        <p className="mt-1 text-sm text-primary-foreground/75">
-          Revisa los detalles antes de agendar tu consulta.
-        </p>
+    <div className="min-h-screen w-full bg-background pb-10">
+      <header className="rounded-b-3xl bg-navy pb-8 pt-6 text-primary-foreground">
+        <div className={CONTAINER}>
+          <button
+            onClick={() => navigate({ to: "/experto/$id", params: { id: dev.id } })}
+            className="flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-primary-foreground/70 transition-colors hover:text-primary-foreground"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Volver al perfil
+          </button>
+          <h1 className="mt-4 text-2xl font-extrabold tracking-tight md:text-3xl">
+            Confirma tu reserva
+          </h1>
+          <p className="mt-1 text-sm text-primary-foreground/75 md:text-base">
+            Revisa los detalles antes de agendar tu consulta.
+          </p>
+        </div>
       </header>
 
-      <div className="space-y-5 px-5 pt-6">
+      {/* Celular y tablet: una columna. Computador: 2 columnas (resumen + formulario | pago + botón) */}
+      <div className={`${CONTAINER} grid gap-5 pt-6 lg:grid-cols-[3fr_2fr] lg:items-start`}>
         {/* Summary */}
-        <section className="rounded-3xl border border-border bg-card p-5">
+        <section className="rounded-3xl border border-border bg-card p-5 md:p-6 lg:col-start-1 lg:row-start-1">
           <div className="flex items-center gap-4">
             <img
               src={dev.photo}
               alt={`Foto de ${dev.name}`}
               width={816}
               height={816}
-              className="h-14 w-14 rounded-full object-cover ring-2 ring-success/20"
+              className="h-14 w-14 shrink-0 rounded-full object-cover ring-2 ring-success/20"
             />
-            <div>
+            <div className="min-w-0">
               <p className="font-bold text-foreground">{dev.name}</p>
               <p className="text-xs font-semibold text-navy/70">{dev.specialty}</p>
             </div>
@@ -239,29 +247,29 @@ function ConfirmBooking() {
         </section>
 
         {/* Price breakdown */}
-        <section className="rounded-3xl border border-border bg-card p-5">
+        <section className="rounded-3xl border border-border bg-card p-5 md:p-6 lg:col-start-2 lg:row-start-1">
           <h2 className="flex items-center gap-2 text-sm font-bold text-foreground">
             <ReceiptText className="h-4 w-4 text-navy" />
             Desglose del pago
           </h2>
           <dl className="mt-3 space-y-2.5 text-sm">
-            <div className="flex justify-between">
+            <div className="flex justify-between gap-3">
               <dt className="text-muted-foreground">Valor de la consulta</dt>
-              <dd className="font-semibold text-foreground">{COP(slot.price)}</dd>
+              <dd className="shrink-0 font-semibold text-foreground">{COP(slot.price)}</dd>
             </div>
-            <div className="flex justify-between">
+            <div className="flex justify-between gap-3">
               <dt className="text-muted-foreground">Comisión de la plataforma (15%)</dt>
-              <dd className="font-semibold text-foreground">{COP(commission)}</dd>
+              <dd className="shrink-0 font-semibold text-foreground">{COP(commission)}</dd>
             </div>
-            <div className="flex justify-between border-t border-border pt-2.5">
+            <div className="flex justify-between gap-3 border-t border-border pt-2.5">
               <dt className="font-bold text-foreground">Total a pagar</dt>
-              <dd className="text-base font-extrabold text-navy">{COP(total)}</dd>
+              <dd className="shrink-0 text-base font-extrabold text-navy">{COP(total)}</dd>
             </div>
           </dl>
         </section>
 
         {/* Client Name & Problem description */}
-        <section className="space-y-4 rounded-3xl border border-border bg-card p-5">
+        <section className="space-y-4 rounded-3xl border border-border bg-card p-5 md:p-6 lg:col-start-1 lg:row-start-2">
           <div>
             <label
               htmlFor="clientName"
@@ -302,37 +310,40 @@ function ConfirmBooking() {
           </div>
         </section>
 
-        {submitError && (
-          <p className="rounded-2xl border border-dashed border-red-300 bg-card p-4 text-center text-xs text-red-500">
-            {submitError}
-          </p>
-        )}
+        {/* Error + botón de confirmar + cancelar */}
+        <div className="space-y-5 lg:col-start-2 lg:row-start-2">
+          {submitError && (
+            <p className="rounded-2xl border border-dashed border-red-300 bg-card p-4 text-center text-xs text-red-500">
+              {submitError}
+            </p>
+          )}
 
-        <button
-          onClick={handleConfirm}
-          disabled={!isFormValid || submitting}
-          className="w-full rounded-2xl bg-success py-4 text-base font-extrabold text-success-foreground shadow-lg shadow-success/25 transition-transform active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {submitting ? "Guardando…" : `Confirmar reserva · ${COP(total)}`}
-        </button>
+          <button
+            onClick={handleConfirm}
+            disabled={!isFormValid || submitting}
+            className="min-h-[44px] w-full rounded-2xl bg-success py-4 text-base font-extrabold text-success-foreground shadow-lg shadow-success/25 transition-transform active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {submitting ? "Guardando…" : `Confirmar reserva · ${COP(total)}`}
+          </button>
 
-        <Link
-          to="/"
-          className="block pb-2 text-center text-sm font-semibold text-muted-foreground hover:text-foreground"
-        >
-          Cancelar y volver al inicio
-        </Link>
+          <Link
+            to="/"
+            className="block pb-2 text-center text-sm font-semibold text-muted-foreground hover:text-foreground"
+          >
+            Cancelar y volver al inicio
+          </Link>
+        </div>
       </div>
 
       {/* Confirmation modal */}
       {confirmed && (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-navy/60 p-4 backdrop-blur-sm sm:items-center"
+          className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto bg-navy/60 p-4 backdrop-blur-sm sm:items-center"
           role="dialog"
           aria-modal="true"
           aria-label="Reserva confirmada"
         >
-          <div className="w-full max-w-sm rounded-3xl bg-card p-6 text-center shadow-2xl">
+          <div className="w-full max-w-sm rounded-3xl bg-card p-6 text-center shadow-2xl md:max-w-md">
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-success/10">
               <CheckCircle2 className="h-9 w-9 text-success" />
             </div>
@@ -355,7 +366,7 @@ function ConfirmBooking() {
             </p>
             <Link
               to="/"
-              className="mt-5 block w-full rounded-2xl bg-navy py-3.5 text-sm font-extrabold text-primary-foreground"
+              className="mt-5 block min-h-[44px] w-full rounded-2xl bg-navy py-3.5 text-sm font-extrabold text-primary-foreground"
             >
               Volver al inicio
             </Link>

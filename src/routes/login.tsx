@@ -29,6 +29,9 @@ export const Route = createFileRoute("/login")({
   component: LoginPage,
 });
 
+// Contenedor responsive: el formulario de login se mantiene angosto y centrado en todos los tamaños
+const CONTAINER = "mx-auto w-full max-w-md px-5 sm:px-6 md:max-w-lg";
+
 function getSafeRedirect(rawRedirect?: string): string {
   if (!rawRedirect) return "/";
   const trimmed = rawRedirect.trim();
@@ -158,31 +161,33 @@ function LoginPage() {
   };
 
   return (
-    <div className="mx-auto min-h-screen w-full max-w-md bg-background pb-10">
-      <header className="rounded-b-3xl bg-navy px-5 pb-8 pt-6 text-primary-foreground">
-        <button
-          type="button"
-          onClick={() => navigate({ to: "/" })}
-          className="flex items-center gap-1.5 text-sm font-medium text-primary-foreground/70 transition-colors hover:text-primary-foreground"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Volver al inicio
-        </button>
-        <h1 className="mt-4 text-2xl font-extrabold tracking-tight">
-          {mode === "login" ? "Iniciar sesión" : "Crear cuenta"}
-        </h1>
-        <p className="mt-1 text-sm text-primary-foreground/75">
-          {mode === "login"
-            ? "Accede para agendar y gestionar tus asesorías técnicas."
-            : "Regístrate en segundos para reservar tu primera consulta."}
-        </p>
+    <div className="min-h-screen w-full bg-background pb-10">
+      <header className="rounded-b-3xl bg-navy pb-8 pt-6 text-primary-foreground">
+        <div className={CONTAINER}>
+          <button
+            type="button"
+            onClick={() => navigate({ to: "/" })}
+            className="flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-primary-foreground/70 transition-colors hover:text-primary-foreground"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Volver al inicio
+          </button>
+          <h1 className="mt-4 text-2xl font-extrabold tracking-tight md:text-3xl">
+            {mode === "login" ? "Iniciar sesión" : "Crear cuenta"}
+          </h1>
+          <p className="mt-1 text-sm text-primary-foreground/75 md:text-base">
+            {mode === "login"
+              ? "Accede para agendar y gestionar tus asesorías técnicas."
+              : "Regístrate en segundos para reservar tu primera consulta."}
+          </p>
+        </div>
       </header>
 
-      <div className="space-y-5 px-5 pt-6">
+      <div className={`${CONTAINER} space-y-5 pt-6`}>
         <form
           onSubmit={handleSubmit}
           noValidate
-          className="space-y-4 rounded-3xl border border-border bg-card p-5"
+          className="space-y-4 rounded-3xl border border-border bg-card p-5 md:p-6"
         >
           <div>
             <label
@@ -225,7 +230,7 @@ function LoginPage() {
           <button
             type="submit"
             disabled={!isFormValid || submitting}
-            className="mt-2 w-full rounded-2xl bg-success py-3.5 text-sm font-extrabold text-success-foreground shadow-sm transition-transform active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+            className="mt-2 min-h-[44px] w-full rounded-2xl bg-success py-3.5 text-sm font-extrabold text-success-foreground shadow-sm transition-transform active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {submitting
               ? mode === "login"
@@ -240,7 +245,7 @@ function LoginPage() {
             <button
               type="button"
               onClick={handleToggleMode}
-              className="text-xs font-semibold text-navy/80 hover:text-navy hover:underline"
+              className="min-h-[44px] text-xs font-semibold text-navy/80 hover:text-navy hover:underline md:text-sm"
             >
               {mode === "login"
                 ? "¿No tienes cuenta? Crea una aquí"
